@@ -88,10 +88,6 @@ class ItemViewModel : ViewModel() {
             _order.add(newItem.name)
         }
 
-        if (_items.value.contains(newItem)) {
-            return
-        }
-
         _items.update { itemList ->
             itemList.toMutableList().apply {
                 add(newItem)
@@ -116,15 +112,15 @@ class ItemViewModel : ViewModel() {
                     add(to, removeAt(from))
                 }
             }
+        } else {
+            _order = _order.toMutableList().apply {
+                val orderFrom = indexOf(_items.value[from].name)
+                val orderTo = indexOf(_items.value[to].name)
+                add(orderTo, removeAt(orderFrom))
+            }.toMutableSet()
+
+            _items.update { itemList -> itemList.sortedBy { item -> _order.indexOf(item.name) } }
         }
-
-        _order = _order.toMutableList().apply{
-            val orderFrom = indexOf(_items.value[from].name)
-            val orderTo = indexOf(_items.value[to].name)
-            add(orderTo, removeAt(orderFrom))
-        }.toMutableSet()
-
-        _items.update { itemList -> itemList.sortedBy { item -> _order.indexOf(item.name) } }
     }
 
     fun getOrder() : List<String> {
